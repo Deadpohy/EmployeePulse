@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Отклик</string>
+
+    <string name="tab_mail">Почта</string>
+    <string name="tab_surveys">Опросы</string>
+    <string name="tab_tickets">Обращения</string>
+
+    <string name="mail_placeholder">Здесь будут входящие, отправленные и черновики</string>
+    <string name="surveys_placeholder">Здесь будут активные опросы и итоги прошедших</string>
+    <string name="tickets_placeholder">Здесь можно будет отправить идею или проблему анонимно или от своего имени</string>
+</resources>

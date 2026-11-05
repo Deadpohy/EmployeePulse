@@ -1,0 +1,32 @@
+ktor:
+  application:
+    modules:
+      - ru.otklik.server.ApplicationKt.module
+  deployment:
+    port: "$PORT:8080"
+
+database:
+  url: "$DB_URL:jdbc:postgresql://localhost:15432/otklik"
+  user: "$DB_USER"
+  password: "$DB_PASSWORD"
+  maxPoolSize: "$DB_POOL_SIZE:10"
+
+security:
+  jwtSecret: "$JWT_SECRET"
+  jwtIssuer: "otklik"
+  jwtAudience: "otklik-api"
+  tokenTtlMinutes: "$TOKEN_TTL_MINUTES:720"
+  passwordHashIterations: "$PASSWORD_HASH_ITERATIONS:310000"
+
+company:
+  mailDomain: "$MAIL_DOMAIN:otklik.local"
+
+bootstrap:
+  adminEmail: "$?ADMIN_EMAIL"
+  adminPassword: "$?ADMIN_PASSWORD"
+  seedDemoData: "$SEED_DEMO_DATA:false"
+  demoPassword: "$?DEMO_PASSWORD"
+
+jobs:
+  enabled: "$JOBS_ENABLED:true"
+  intervalSeconds: "$JOBS_INTERVAL_SECONDS:60"

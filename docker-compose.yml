@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: otklik-postgres
+    environment:
+      POSTGRES_DB: otklik
+      POSTGRES_USER: ${DB_USER:?Нет .env или в нём не задан DB_USER. Скопируйте .env.example в .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Задайте DB_PASSWORD в .env}
+    ports:
+      - "${DB_PORT:-15432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  server:
+    build: ./server
+    container_name: otklik-server
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/otklik
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Задайте в .env JWT_SECRET не короче 32 символов}
+      MAIL_DOMAIN: ${MAIL_DOMAIN:-otklik.local}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      JOBS_INTERVAL_SECONDS: ${JOBS_INTERVAL_SECONDS:-60}
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

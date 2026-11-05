@@ -1,0 +1,245 @@
+@host = http://localhost:8080
+@demoPassword = demo-password
+
+### 1. Сервер жив
+GET {{host}}/api/v1/health
+
+### 2. Вход HR
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+
+{"email": "hr@otklik.local", "password": "{{demoPassword}}"}
+
+> {% client.global.set("hrToken", response.body.accessToken); %}
+
+### 3. Оргструктура: запоминаем id «Разработки» и «Бэкенда»
+GET {{host}}/api/v1/departments
+Authorization: Bearer {{hrToken}}
+
+> {%
+    client.global.set("devDept", response.body.find(d => d.name === "Разработка").id);
+    client.global.set("backendDept", response.body.find(d => d.name === "Бэкенд").id);
+%}
+
+### 4. Черновик анонимного опроса для «Разработки» (вместе с вложенным «Бэкендом»)
+POST {{host}}/api/v1/surveys
+Authorization: Bearer {{hrToken}}
+Content-Type: application/json
+
+{
+  "title": "Нагрузка в октябре",
+  "description": "Пара минут, чтобы понять, как вам работается",
+  "isAnonymous": true,
+  "durationDays": 7,
+  "audienceDepartmentIds": [{{devDept}}],
+  "questions": [
+    {"type": "SCALE", "text": "Оцените нагрузку от 1 до 5"},
+    {"type": "ENPS", "text": "Порекомендуете ли вы компанию друзьям?"},
+    {"type": "MULTIPLE_CHOICE", "text": "Что улучшить?", "required": false, "options": ["Процессы", "Офис", "Обучение"]},
+    {"type": "TEXT", "text": "Комментарий", "required": false}
+  ]
+}
+
+> {%
+    client.global.set("surveyId", response.body.id);
+    client.global.set("q1", response.body.questions[0].id);
+    client.global.set("q2", response.body.questions[1].id);
+    client.global.set("q3", response.body.questions[2].id);
+%}
+
+### 5. Публикация: 8 сотрудникам уходит приглашение в почту
+POST {{host}}/api/v1/surveys/{{surveyId}}/publish
+Authorization: Bearer {{hrToken}}
+
+### 6. Вход dev1. В его «Входящих» лежит приглашение от «Отклика»
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+
+{"email": "dev1@otklik.local", "password": "{{demoPassword}}"}
+
+> {% client.global.set("dev1Token", response.body.accessToken); %}
+
+###
+GET {{host}}/api/v1/mail/folders/inbox/messages
+Authorization: Bearer {{dev1Token}}
+
+### 7. Форма опроса глазами участника
+GET {{host}}/api/v1/surveys/{{surveyId}}/form
+Authorization: Bearer {{dev1Token}}
+
+### 8. Шесть сотрудников отвечают (порог анонимности 5 ответов)
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+
+{"email": "dev.lead@otklik.local", "password": "{{demoPassword}}"}
+
+> {% client.global.set("devleadToken", response.body.accessToken); %}
+
+###
+PUT {{host}}/api/v1/surveys/{{surveyId}}/my-response
+Authorization: Bearer {{devleadToken}}
+Content-Type: application/json
+
+{"answers": [
+  {"questionId": {{q1}}, "score": 5},
+  {"questionId": {{q2}}, "score": 10},
+  {"questionId": {{q3}}, "selectedOptions": [0]}
+]}
+
+###
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+
+{"email": "dev1@otklik.local", "password": "{{demoPassword}}"}
+
+> {% client.global.set("dev1Token", response.body.accessToken); %}
+
+###
+PUT {{host}}/api/v1/surveys/{{surveyId}}/my-response
+Authorization: Bearer {{dev1Token}}
+Content-Type: application/json
+
+{"answers": [
+  {"questionId": {{q1}}, "score": 4},
+  {"questionId": {{q2}}, "score": 9},
+  {"questionId": {{q3}}, "selectedOptions": [0]}
+]}
+
+###
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+
+{"email": "dev2@otklik.local", "password": "{{demoPassword}}"}
+
+> {% client.global.set("dev2Token", response.body.accessToken); %}
+
+###
+PUT {{host}}/api/v1/surveys/{{surveyId}}/my-response
+Authorization: Bearer {{dev2Token}}
+Content-Type: application/json
+
+{"answers": [
+  {"questionId": {{q1}}, "score": 4},
+  {"questionId": {{q2}}, "score": 8},
+  {"questionId": {{q3}}, "selectedOptions": [1]}
+]}
+
+###
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+
+{"email": "dev3@otklik.local", "password": "{{demoPassword}}"}
+
+> {% client.global.set("dev3Token", response.body.accessToken); %}
+
+###
+PUT {{host}}/api/v1/surveys/{{surveyId}}/my-response
+Authorization: Bearer {{dev3Token}}
+Content-Type: application/json
+
+{"answers": [
+  {"questionId": {{q1}}, "score": 3},
+  {"questionId": {{q2}}, "score": 7},
+  {"questionId": {{q3}}, "selectedOptions": [0]}
+]}
+
+###
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+
+{"email": "dev4@otklik.local", "password": "{{demoPassword}}"}
+
+> {% client.global.set("dev4Token", response.body.accessToken); %}
+
+###
+PUT {{host}}/api/v1/surveys/{{surveyId}}/my-response
+Authorization: Bearer {{dev4Token}}
+Content-Type: application/json
+
+{"answers": [
+  {"questionId": {{q1}}, "score": 5},
+  {"questionId": {{q2}}, "score": 3},
+  {"questionId": {{q3}}, "selectedOptions": [2]}
+]}
+
+###
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+
+{"email": "dev5@otklik.local", "password": "{{demoPassword}}"}
+
+> {% client.global.set("dev5Token", response.body.accessToken); %}
+
+###
+PUT {{host}}/api/v1/surveys/{{surveyId}}/my-response
+Authorization: Bearer {{dev5Token}}
+Content-Type: application/json
+
+{"answers": [
+  {"questionId": {{q1}}, "score": 2},
+  {"questionId": {{q2}}, "score": 10},
+  {"questionId": {{q3}}, "selectedOptions": [0]}
+]}
+
+### 9. Повторный анонимный ответ получает 409 ALREADY_RESPONDED
+PUT {{host}}/api/v1/surveys/{{surveyId}}/my-response
+Authorization: Bearer {{dev1Token}}
+Content-Type: application/json
+
+{"answers": [{"questionId": {{q1}}, "score": 1}, {"questionId": {{q2}}, "score": 1}]}
+
+### 10. Пока опрос идёт, результатов нет: 409 RESULTS_NOT_AVAILABLE
+GET {{host}}/api/v1/surveys/{{surveyId}}/results
+Authorization: Bearer {{hrToken}}
+
+### 11. HR завершает опрос досрочно (по сроку его закроет фоновая задача)
+POST {{host}}/api/v1/surveys/{{surveyId}}/close
+Authorization: Bearer {{hrToken}}
+
+### 12. Результаты: средние, распределения, eNPS, участие
+GET {{host}}/api/v1/surveys/{{surveyId}}/results
+Authorization: Bearer {{hrToken}}
+
+### 13. Срез по «Бэкенду»: ответов меньше 5, поэтому цифры скрыты
+GET {{host}}/api/v1/surveys/{{surveyId}}/results?departmentId={{backendDept}}
+Authorization: Bearer {{hrToken}}
+
+### 14. Участник пока не видит результатов: 403 RESULTS_NOT_PUBLISHED
+GET {{host}}/api/v1/surveys/{{surveyId}}/results
+Authorization: Bearer {{dev1Token}}
+
+### 15. Итоги «Вы сказали, мы сделали» приходят письмом всем приглашённым
+POST {{host}}/api/v1/surveys/{{surveyId}}/report
+Authorization: Bearer {{hrToken}}
+Content-Type: application/json
+
+{"body": "Нагрузка выросла из-за релиза. С ноября вводим дежурства по очереди."}
+
+### 16. Теперь участник видит общие результаты
+GET {{host}}/api/v1/surveys/{{surveyId}}/results
+Authorization: Bearer {{dev1Token}}
+
+### 17. Почта: dev1 пишет dev2 с копией руководителю
+POST {{host}}/api/v1/mail/messages
+Authorization: Bearer {{dev1Token}}
+Content-Type: application/json
+
+{
+  "to": ["dev2@otklik.local"],
+  "cc": ["dev.lead@otklik.local"],
+  "subject": "Дежурства",
+  "body": "Предлагаю составить график на ноябрь"
+}
+
+> {% client.global.set("messageId", response.body.id); %}
+
+### 18. Счётчики папок dev1
+GET {{host}}/api/v1/mail/folders
+Authorization: Bearer {{dev1Token}}
+
+### 19. Ошибка валидации: на неизвестный адрес сервер отвечает 400 с полем to[0]
+POST {{host}}/api/v1/mail/messages
+Authorization: Bearer {{dev1Token}}
+Content-Type: application/json
+
+{"to": ["ghost@otklik.local"], "subject": "Привет", "body": "Есть кто?"}
