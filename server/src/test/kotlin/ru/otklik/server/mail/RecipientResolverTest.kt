@@ -26,8 +26,11 @@ class RecipientResolverTest {
     private val lists = mapOf(devList.address to devList)
     private val activeUsers = setOf(1L, 2L, 3L)
 
-    private fun resolve(to: List<String> = emptyList(), cc: List<String> = emptyList(), bcc: List<String> = emptyList()) =
-        RecipientResolver.resolve(AddressedRecipients(to, cc, bcc), sender, mailboxes, lists, activeUsers)
+    private fun resolve(
+        to: List<String> = emptyList(),
+        cc: List<String> = emptyList(),
+        bcc: List<String> = emptyList(),
+    ) = RecipientResolver.resolve(AddressedRecipients(to, cc, bcc), sender, mailboxes, lists, activeUsers)
 
     @Test
     fun `mailing list expands to active members except sender`() {

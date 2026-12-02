@@ -44,7 +44,9 @@ class IdentityIntegrationTest : IntegrationTest() {
     fun `manager rights cover headed department and nested ones`() = withApp {
         val token = api.login("dev.lead")
         val expected = setOf(departmentId(token, "Разработка"), departmentId(token, "Бэкенд"))
-        val managed = api.get("/api/v1/me", token).json().list("managedDepartmentIds").map { it.jsonPrimitive.long }.toSet()
+        val managed = api.get("/api/v1/me", token).json().list("managedDepartmentIds").map {
+            it.jsonPrimitive.long
+        }.toSet()
         assertEquals(expected, managed)
     }
 

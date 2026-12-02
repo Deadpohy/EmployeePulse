@@ -24,7 +24,7 @@ abstract class IntegrationTest {
         TestDatabase.reset()
     }
 
-    private fun testConfig() = AppConfig(
+    protected fun testConfig() = AppConfig(
         database = TestDatabase.settings(),
         security = SecuritySettings(
             jwtSecret = "integration-test-secret-integration-test",

@@ -60,11 +60,21 @@ function Inbox-Subjects([string]$Token) {
     @((Invoke-Api GET '/mail/folders/inbox/messages?limit=100' $Token).Data.items | ForEach-Object { $_.subject })
 }
 
+
+function Wait-InboxSubject([string]$Token, [string]$Subject) {
+    $timer = [Diagnostics.Stopwatch]::StartNew()
+    do {
+        if ((Inbox-Subjects $Token) -contains $Subject) { return $true }
+        Start-Sleep -Milliseconds 250
+    } while ($timer.Elapsed.TotalSeconds -lt 30)
+    return $false
+}
+
 Step '1. Сервер и вход'
 try {
     $health = Invoke-Api GET '/health'
 } catch {
-    Write-Host "Сервер не отвечает по адресу $BaseUrl. Запустите его в другом окне: cd server, затем .\gradlew.bat run" -ForegroundColor Red
+    Write-Host "Сервер не отвечает по адресу $BaseUrl. Запустите его в другом окне: docker compose up --build" -ForegroundColor Red
     exit 1
 }
 Check-Status 'GET /health отвечает 200' $health 200
@@ -128,7 +138,7 @@ $published = Invoke-Api POST "/surveys/$surveyId/publish" $hr
 Check-Status 'опрос опубликован: 200' $published 200
 Check "статус ACTIVE, приглашено $($published.Data.participation.invited) человек (ожидаем 8: «Разработка» вместе с «Бэкендом»)" (($published.Data.status -eq 'ACTIVE') -and ($published.Data.participation.invited -eq 8))
 Check-Status 'повторная публикация: 409' (Invoke-Api POST "/surveys/$surveyId/publish" $hr) 409 'SURVEY_NOT_DRAFT'
-Check 'у dev1 во «Входящих» приглашение' ((Inbox-Subjects $dev1) -contains "Опрос: $title")
+Check 'у dev1 во «Входящих» приглашение' (Wait-InboxSubject $dev1 "Опрос: $title")
 
 $form = Invoke-Api GET "/surveys/$surveyId/form" $dev1
 Check-Status 'dev1 открыл форму: 200' $form 200
@@ -180,7 +190,7 @@ Step '6. Итоги для участников'
 $reportBody = '{"body": "Нагрузка выросла из-за релиза. С ноября вводим дежурства по очереди."}'
 Check-Status 'HR опубликовал итоги: 201' (Invoke-Api POST "/surveys/$surveyId/report" $hr $reportBody) 201
 Check-Status 'вторые итоги: 409' (Invoke-Api POST "/surveys/$surveyId/report" $hr $reportBody) 409 'REPORT_ALREADY_PUBLISHED'
-Check 'итоги пришли dev1 письмом' ((Inbox-Subjects $dev1) -contains "Итоги опроса «$title»")
+Check 'итоги пришли dev1 письмом' (Wait-InboxSubject $dev1 "Итоги опроса «$title»")
 $visible = Invoke-Api GET "/surveys/$surveyId/results" $dev1
 Check-Status 'теперь dev1 видит результаты: 200' $visible 200
 Check 'у dev1 те же 6 ответов' ($visible.Data.responseCount -eq 6)

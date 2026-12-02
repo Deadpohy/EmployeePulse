@@ -33,7 +33,11 @@ class SurveyLifecycleIntegrationTest : IntegrationTest() {
         val development = departmentId(hr, "Разработка")
         val backend = departmentId(hr, "Бэкенд")
 
-        val draft = api.post("/api/v1/surveys", hr, surveyBody("Нагрузка в октябре", anonymous = true, audience = listOf(development)))
+        val draft = api.post(
+            "/api/v1/surveys",
+            hr,
+            surveyBody("Нагрузка в октябре", anonymous = true, audience = listOf(development)),
+        )
         draft.assertStatus(HttpStatusCode.Created)
         val surveyId = draft.json().long("id")
         assertEquals("DRAFT", draft.json().string("status"))
@@ -66,7 +70,11 @@ class SurveyLifecycleIntegrationTest : IntegrationTest() {
             "dev5" to (2 to 10),
         )
         for ((login, scores) in answers) {
-            api.put("$base/my-response", api.login(login), answersBody(questionIds, scores.first, scores.second, listOf(0)))
+            api.put(
+                "$base/my-response",
+                api.login(login),
+                answersBody(questionIds, scores.first, scores.second, listOf(0)),
+            )
                 .assertStatus(HttpStatusCode.Created)
         }
 
@@ -78,7 +86,10 @@ class SurveyLifecycleIntegrationTest : IntegrationTest() {
         assertEquals(6L, TestDatabase.queryLong("SELECT count(*) FROM survey_responses WHERE survey_id = ?", surveyId))
         assertEquals(
             0L,
-            TestDatabase.queryLong("SELECT count(*) FROM survey_responses WHERE survey_id = ? AND respondent_id IS NOT NULL", surveyId),
+            TestDatabase.queryLong(
+                "SELECT count(*) FROM survey_responses WHERE survey_id = ? AND respondent_id IS NOT NULL",
+                surveyId,
+            ),
         )
 
         api.get("$base/results", hr).assertError(HttpStatusCode.Conflict, "RESULTS_NOT_AVAILABLE")
@@ -110,7 +121,8 @@ class SurveyLifecycleIntegrationTest : IntegrationTest() {
         assertEquals(JsonNull, leadResults.getValue("participation"))
         api.get("$base/results", dev1).assertError(HttpStatusCode.Forbidden, "RESULTS_NOT_PUBLISHED")
 
-        val report = buildJsonObject { put("body", "Нагрузка выросла из-за релиза. С ноября вводим дежурства по очереди.") }
+        val report =
+            buildJsonObject { put("body", "Нагрузка выросла из-за релиза. С ноября вводим дежурства по очереди.") }
         api.post("$base/report", hr, report).assertStatus(HttpStatusCode.Created)
         api.post("$base/report", hr, report).assertError(HttpStatusCode.Conflict, "REPORT_ALREADY_PUBLISHED")
 
@@ -123,10 +135,16 @@ class SurveyLifecycleIntegrationTest : IntegrationTest() {
     fun `results are hidden when fewer than five people answered`() = withApp {
         val hr = api.login("hr")
         val sales = departmentId(hr, "Продажи")
-        val surveyId = api.post("/api/v1/surveys", hr, surveyBody("Маленький отдел", anonymous = true, audience = listOf(sales)))
+        val surveyId = api.post(
+            "/api/v1/surveys",
+            hr,
+            surveyBody("Маленький отдел", anonymous = true, audience = listOf(sales)),
+        )
             .json().long("id")
         api.post("/api/v1/surveys/$surveyId/publish", hr).assertStatus(HttpStatusCode.OK)
-        val questionIds = api.get("/api/v1/surveys/$surveyId", hr).json().list("questions").map { it.jsonObject.long("id") }
+        val questionIds = api.get("/api/v1/surveys/$surveyId", hr).json().list("questions").map {
+            it.jsonObject.long("id")
+        }
 
         for (login in listOf("sales.lead", "sales1", "sales2")) {
             api.put("/api/v1/surveys/$surveyId/my-response", api.login(login), answersBody(questionIds, 3, 6))

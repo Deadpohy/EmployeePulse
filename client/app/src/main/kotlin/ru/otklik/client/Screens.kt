@@ -16,11 +16,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun PlaceholderScreen(
-    title: String,
-    description: String,
-    modifier: Modifier = Modifier,
-) {
+fun PlaceholderScreen(title: String, description: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
