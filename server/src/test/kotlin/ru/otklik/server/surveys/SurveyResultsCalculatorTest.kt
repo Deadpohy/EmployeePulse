@@ -14,7 +14,8 @@ import kotlin.test.assertTrue
 class SurveyResultsCalculatorTest {
     private val scale = Question(1, 1, QuestionType.SCALE, "Нагрузка", required = true, options = emptyList())
     private val enps = Question(2, 2, QuestionType.ENPS, "Порекомендуете?", required = true, options = emptyList())
-    private val choice = Question(3, 3, QuestionType.MULTIPLE_CHOICE, "Что улучшить", false, listOf("Офис", "Еда", "Процессы"))
+    private val choice =
+        Question(3, 3, QuestionType.MULTIPLE_CHOICE, "Что улучшить", false, listOf("Офис", "Еда", "Процессы"))
     private val text = Question(4, 4, QuestionType.TEXT, "Комментарий", required = false, options = emptyList())
     private val questions = listOf(text, choice, enps, scale)
 

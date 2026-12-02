@@ -1,4 +1,5 @@
 plugins {
+    alias(libs.plugins.ktlint)
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
@@ -40,4 +41,11 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+}
+
+// AGP compiles Kotlin directly. Include its sources in the lint tasks as well.
+ktlint {
+    kotlinScriptAdditionalPaths {
+        include(fileTree("src") { include("**/*.kt") })
+    }
 }

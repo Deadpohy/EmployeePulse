@@ -18,10 +18,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 
-enum class TopLevelDestination(
-    @param:StringRes val label: Int,
-    @param:DrawableRes val icon: Int,
-) {
+enum class TopLevelDestination(@param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
     MAIL(R.string.tab_mail, R.drawable.ic_mail),
     SURVEYS(R.string.tab_surveys, R.drawable.ic_poll),
     TICKETS(R.string.tab_tickets, R.drawable.ic_feedback),

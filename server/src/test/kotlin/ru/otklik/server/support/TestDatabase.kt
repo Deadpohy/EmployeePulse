@@ -18,6 +18,7 @@ object TestDatabase {
     }
 
     private val tables = listOf(
+        "survey_mail_outbox", "mail_consumed_events",
         "survey_reports", "survey_answers", "survey_responses", "survey_participants", "survey_questions",
         "survey_audience", "surveys", "mailbox_entries", "message_recipients", "messages",
         "mailing_list_members", "mailing_lists", "users", "departments",

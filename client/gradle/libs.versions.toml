@@ -38,6 +38,7 @@ ktor-client = [
 ]
 
 [plugins]
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version = "13.1.0" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

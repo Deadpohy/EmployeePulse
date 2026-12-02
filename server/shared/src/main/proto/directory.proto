@@ -1,0 +1,37 @@
+syntax = "proto3";
+package otklik.identity.v1;
+option java_package = "ru.otklik.rpc";
+option java_multiple_files = true;
+
+service Directory {
+  rpc Authenticate(Token) returns (Session);
+  rpc FindByIds(Ids) returns (People);
+  rpc FindByEmails(Emails) returns (People);
+  rpc ActiveUsers(Audience) returns (People);
+  rpc Departments(Empty) returns (DepartmentsReply);
+}
+
+message Empty {}
+message Token { string value = 1; }
+message Session { optional int64 user_id = 1; string role = 2; }
+message Ids { repeated int64 values = 1; }
+message Emails { repeated string values = 1; }
+message Audience { Ids departments = 1; }
+message Person {
+  int64 id = 1;
+  string email = 2;
+  string full_name = 3;
+  optional string position = 4;
+  optional int64 department_id = 5;
+  string role = 6;
+  string status = 7;
+  string created_at = 8;
+}
+message People { repeated Person users = 1; }
+message DepartmentRecord {
+  int64 id = 1;
+  string name = 2;
+  optional int64 parent_id = 3;
+  optional int64 head_id = 4;
+}
+message DepartmentsReply { repeated DepartmentRecord departments = 1; }

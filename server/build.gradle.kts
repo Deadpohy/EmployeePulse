@@ -1,56 +1,29 @@
-import org.gradle.api.tasks.testing.logging.TestExceptionFormat
-
 plugins {
     alias(libs.plugins.kotlin.jvm)
-    alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.ktor)
+    alias(libs.plugins.kotlin.serialization) apply false
+    alias(libs.plugins.protobuf) apply false
+    alias(libs.plugins.ktlint)
 }
 
-group = "ru.otklik"
-version = "0.2.0"
-
-kotlin {
-    jvmToolchain(21)
+allprojects {
+    group = "ru.otklik"
+    version = "0.3.0"
 }
 
-application {
-    mainClass.set("io.ktor.server.netty.EngineMain")
-}
+kotlin { jvmToolchain(21) }
 
 dependencies {
-    implementation(libs.bundles.ktor.server)
-
-    implementation(libs.bundles.exposed)
-    implementation(libs.bundles.database)
-
-    implementation(libs.java.jwt)
-    implementation(libs.logback.classic)
-
+    testImplementation(project(":shared"))
+    testImplementation(project(":identity"))
+    testImplementation(project(":mail"))
+    testImplementation(project(":surveys"))
     testImplementation(libs.ktor.server.test.host)
     testImplementation(libs.kotlin.test.junit5)
     testImplementation(libs.testcontainers.postgresql)
+    testImplementation(libs.testcontainers.kafka)
 }
 
 tasks.test {
     useJUnitPlatform()
-    testLogging {
-        events("passed", "skipped", "failed")
-        exceptionFormat = TestExceptionFormat.FULL
-    }
-}
-
-tasks.named<JavaExec>("run") {
-    jvmArgs("-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
-    val envFile = rootDir.resolve("../.env")
-    doFirst {
-        if (envFile.exists()) {
-            envFile.readLines()
-                .map { it.trim() }
-                .filter { it.isNotEmpty() && !it.startsWith("#") && "=" in it }
-                .forEach { line ->
-                    val (key, value) = line.split("=", limit = 2)
-                    (this as JavaExec).environment(key.trim(), value.trim())
-                }
-        }
-    }
+    testLogging { events("skipped", "failed") }
 }
