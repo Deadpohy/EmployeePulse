@@ -43,8 +43,3 @@ fun Application.launchBackgroundJobs(settings: JobSettings, jobs: List<PeriodicJ
         }
     }
 }
-
-interface PeriodicJob {
-    val name: String
-    fun run()
-}

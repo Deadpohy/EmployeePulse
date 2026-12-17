@@ -11,10 +11,13 @@ import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.update
 import ru.otklik.server.surveys.service.AnswerValue
+import ru.otklik.server.surveys.service.ChoiceAnswer
 import ru.otklik.server.surveys.service.ResponseRecord
 import ru.otklik.server.surveys.service.ResponseRepository
+import ru.otklik.server.surveys.service.ScoreAnswer
 import ru.otklik.server.surveys.service.StoredResponse
 import ru.otklik.server.surveys.service.SubmittedAnswer
+import ru.otklik.server.surveys.service.TextAnswer
 import java.time.LocalDate
 
 class ExposedResponseRepository : ResponseRepository {
@@ -85,10 +88,10 @@ class ExposedResponseRepository : ResponseRepository {
             this[SurveyAnswersTable.responseId] = responseId
             this[SurveyAnswersTable.questionId] = answer.questionId
             val value = answer.value
-            this[SurveyAnswersTable.score] = (value as? AnswerValue.Score)?.value?.toShort()
+            this[SurveyAnswersTable.score] = (value as? ScoreAnswer)?.value?.toShort()
             this[SurveyAnswersTable.selectedOptions] =
-                (value as? AnswerValue.Choice)?.optionIndexes?.map { it.toShort() }
-            this[SurveyAnswersTable.textValue] = (value as? AnswerValue.Text)?.value
+                (value as? ChoiceAnswer)?.optionIndexes?.map { it.toShort() }
+            this[SurveyAnswersTable.textValue] = (value as? TextAnswer)?.value
         }
     }
 
@@ -105,9 +108,9 @@ class ExposedResponseRepository : ResponseRepository {
         val score = this[SurveyAnswersTable.score]
         val options = this[SurveyAnswersTable.selectedOptions]
         return when {
-            score != null -> AnswerValue.Score(score.toInt())
-            options != null -> AnswerValue.Choice(options.map { it.toInt() })
-            else -> AnswerValue.Text(this[SurveyAnswersTable.textValue].orEmpty())
+            score != null -> ScoreAnswer(score.toInt())
+            options != null -> ChoiceAnswer(options.map { it.toInt() })
+            else -> TextAnswer(this[SurveyAnswersTable.textValue].orEmpty())
         }
     }
 

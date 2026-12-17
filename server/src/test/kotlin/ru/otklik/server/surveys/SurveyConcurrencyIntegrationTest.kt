@@ -11,7 +11,7 @@ import ru.otklik.server.support.json
 import ru.otklik.server.support.list
 import ru.otklik.server.support.long
 import ru.otklik.server.support.surveyBody
-import ru.otklik.server.surveys.service.AnswerValue
+import ru.otklik.server.surveys.service.ScoreAnswer
 import ru.otklik.server.surveys.service.SubmitOutcome
 import ru.otklik.server.surveys.service.SubmittedAnswer
 import java.util.concurrent.Callable
@@ -39,8 +39,8 @@ class SurveyConcurrencyIntegrationTest : IntegrationTest() {
         val participation = services.surveyParticipation
         val employee = actor("sales1")
         val answers = listOf(
-            SubmittedAnswer(questionIds[0], AnswerValue.Score(4)),
-            SubmittedAnswer(questionIds[1], AnswerValue.Score(9)),
+            SubmittedAnswer(questionIds[0], ScoreAnswer(4)),
+            SubmittedAnswer(questionIds[1], ScoreAnswer(9)),
         )
 
         val outcomes = runConcurrently(threads = 8) { participation.submit(employee, surveyId, answers) }

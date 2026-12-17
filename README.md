@@ -7,7 +7,7 @@
 ## Содержание
 
 1. [Что реализовано](#что-реализовано)
-2. [Быстрый старт](#быстрый-старт)
+2. [Быстрый старт](#быстрый-старт) · [Android и Desktop](#клиент-на-android-и-desktop)
 3. [Как проверить](#как-проверить)
 4. [API](#api)
 5. [Архитектура](#архитектура)
@@ -39,11 +39,13 @@ Backend состоит из трёх независимо запускаемых
 
 Опросы передают приглашения, напоминания и итоги почте через Kafka. Почта и опросы получают сотрудников и оргструктуру по gRPC.
 
-Дальше по плану: обращения сотрудников (они описаны в [docs/product.md](docs/product.md)), черновики писем и вложения, журнал аудита и Android-клиент. Каркас клиента уже лежит в `client/`.
+На Android и Desktop работает [клиент «Отклик»](client/README.md) на Kotlin Multiplatform и Compose Multiplatform. Сотрудники читают и отправляют письма, проходят опросы и смотрят опубликованные результаты. HR и руководители управляют опросами. [Сценарии проверки](USE_CASES.md) описывают работу с двумя аккаунтами. В [screens/](screens/) собраны снимки экранов обеих платформ.
+
+В планах остаются обращения сотрудников, черновики писем, вложения и журнал аудита.
 
 ## Быстрый старт
 
-Нужен только Docker. Команды ниже выполняются в корне проекта, в папке с `docker-compose.yml`, и работают и в bash, и в PowerShell.
+Для запуска backend нужен Docker с Compose. Команды ниже выполняются в корне проекта, в папке с `docker-compose.yml`, и работают и в bash, и в PowerShell.
 
 ```bash
 cp .env.example .env          # при первом запуске, если .env ещё нет
@@ -51,6 +53,8 @@ docker compose up --build     # шлюз, три сервиса, PostgreSQL и K
 curl http://localhost:8080/api/v1/health
 # {"status":"UP"}
 ```
+
+Для `identity`, `mail` и `surveys` в `docker-compose.yml` задан общий блок `x-slim-jammy`. Каждый Dockerfile собирает приложение на `eclipse-temurin:21-jdk-jammy` и копирует готовый дистрибутив в `eclipse-temurin:21-jre-jammy` (Ubuntu 22.04). В рабочем образе нет JDK и Gradle. Сервис запускается от пользователя `otklik`.
 
 При обновлении с монолита используйте `docker compose up --build --remove-orphans` в каталоге прежнего Compose-проекта. Compose освободит порт старого сервера, а Flyway добавит таблицы доставки в существующий том PostgreSQL.
 
@@ -73,6 +77,33 @@ curl http://localhost:8080/api/v1/health
 | `backend1@`, `backend2@otklik.local` | Сотрудник | Бэкенд (внутри «Разработки») |
 | `sales.lead@otklik.local` | Сотрудник, глава отдела | Продажи |
 | `sales1@`, `sales2@otklik.local` | Сотрудник | Продажи |
+
+### Клиент на Android и Desktop
+
+Выполните быстрый старт выше и дождитесь ответа `{"status":"UP"}` от [шлюза](http://localhost:8080/api/v1/health). Оставьте backend запущенным. Клиент использует JDK 17 и Gradle Wrapper из `client/`. Если установлено несколько JDK, проверьте `JAVA_HOME`. Для Android установите Android SDK Platform 37.1, Build Tools 36.0.0 и Platform Tools. Укажите путь к SDK через `ANDROID_HOME` или откройте папку `client/` в Android Studio с поддержкой AGP 9.3.
+
+В новом терминале из корня репозитория запустите подходящую команду.
+
+| Платформа | PowerShell | bash |
+|---|---|---|
+| Desktop | `.\client\gradlew.bat -p client :shared:run` | `sh client/gradlew -p client :shared:run` |
+| Android, подключён один телефон или эмулятор | `.\client\gradlew.bat -p client :app:installDebug` | `sh client/gradlew -p client :app:installDebug` |
+
+На Android 8.0 и новее откройте установленное приложение «Отклик». В Android Studio можно запустить модуль `app`. Для сборки APK без устройства замените `installDebug` на `assembleDebug`. Файл появится в `client/app/build/outputs/apk/debug/app-debug.apk`.
+
+Адрес можно сменить на экране входа в «Настройках подключения». Указывайте полный путь с `/api/v1` и свой `SERVER_PORT`.
+
+| Где запущен клиент | Адрес API |
+|---|---|
+| Desktop на компьютере с Docker | `http://localhost:8080/api/v1` по умолчанию. Можно задать `OTKLIK_API_URL` перед запуском |
+| Стандартный эмулятор Android | `http://10.0.2.2:8080/api/v1` по умолчанию |
+| Телефон по USB | Включите отладку по USB, подтвердите подключение и выполните `adb reverse tcp:8080 tcp:8080`. В приложении введите `http://localhost:8080/api/v1` |
+| Телефон в той же сети Wi-Fi | В debug-сборке укажите `http://<IPv4 компьютера>:8080/api/v1`. Проверьте с телефона доступ к `/api/v1/health` |
+| Собственный сервер | Введите HTTPS-адрес своего шлюза с путём `/api/v1` |
+
+На Android 17 и новее при подключении к локальному IP приложение запросит [доступ к локальной сети](https://developer.android.com/privacy-and-security/local-network-permission). Если ранее отказали, включите разрешение в настройках приложения.
+
+Для демонстрации используйте тестовые данные и локальную доверенную сеть. При `SEED_DEMO_DATA=true` из `.env.example` войдите как `hr@otklik.local` на одном устройстве и `dev1@otklik.local` на другом. Пароль по умолчанию `demo-password`. Новый стенд содержит сотрудников и отделы. Создайте первый опрос по [инструкции](USE_CASES.md) или выполните `.\server\demo.ps1` для примера с готовыми итогами. Письма от опросов доставляются асинхронно. Для проверки нажмите «Обновить».
 
 ### Запуск и остановка сервисов
 
@@ -260,12 +291,14 @@ HTTP-логи содержат идентификатор запроса. Сер
 ```bash
 # из корня репозитория
 sh server/gradlew -p server check
-sh client/gradlew -p client ktlintCheck
+sh client/gradlew -p client ktlintCheck :shared:desktopTest :shared:testAndroidHostTest
 ```
 
-В PowerShell выполните `.\server\gradlew.bat -p server check` и `.\client\gradlew.bat -p client ktlintCheck`. Для автоформатирования используйте задачу `ktlintFormat`.
+В PowerShell выполните `.\server\gradlew.bat -p server check` и `.\client\gradlew.bat -p client ktlintCheck :shared:desktopTest :shared:testAndroidHostTest`. Для автоформатирования используйте задачу `ktlintFormat`.
 
-Юнит-тесты работают без БД и Docker и проверяют бизнес-логику и справочник gRPC.
+Общие тесты клиента запускаются на JVM для Android и Desktop. Отдельная проверка Desktop воспроизводит отказ при отправке письма и отказ при обновлении папки после успешной отправки.
+
+Юнит-тесты сервера работают без БД и Docker и проверяют бизнес-логику и справочник gRPC.
 
 - `AnswerValidatorTest`: валидация ответов;
 - `SurveyResultsCalculatorTest`: подсчёт результатов, eNPS и порог анонимности;
@@ -295,10 +328,12 @@ sh client/gradlew -p client ktlintCheck
 
 | Что | Зачем |
 |---|---|
-| Kotlin 2.4, JDK 21 | Язык сервера |
+| Kotlin 2.4 | JDK 21 для сервера и JDK 17 для клиента |
+| Kotlin Multiplatform, Compose Multiplatform, Material 3 | Общие экраны и состояние для Android и Desktop |
+| Ktor Client, OkHttp | Вызовы REST API с клиента |
 | Ktor 3.6 | HTTP-сервер от JetBrains: маршруты, JSON, bearer-аутентификация, обработка ошибок (StatusPages), идентификатор запроса (CallId) |
 | kotlinx.serialization | JSON без рефлексии |
-| Exposed 1.6 | SQL-библиотека JetBrains, типобезопасные запросы на Kotlin. Используется только в `infra` модулей и в `common/Database.kt` |
+| Exposed 1.6 | SQL-библиотека JetBrains для типобезопасных запросов на Kotlin. Используется в `infra` модулей и в общем коде работы с БД в `shared` |
 | PostgreSQL 17 | Хранилище: транзакции, ограничения, массивы для вариантов ответа |
 | Flyway | Применяет миграции схемы при старте |
 | HikariCP | Пул соединений с БД |
@@ -311,7 +346,7 @@ sh client/gradlew -p client ktlintCheck
 | KtLint | Общий стиль исходников Kotlin и скриптов Gradle |
 | Docker Compose | Запуск всего backend одной командой |
 
-Все версии собраны в [`server/gradle/libs.versions.toml`](server/gradle/libs.versions.toml).
+Версии зависимостей собраны в каталогах [сервера](server/gradle/libs.versions.toml) и [клиента](client/gradle/libs.versions.toml).
 
 ## Структура репозитория
 
@@ -328,11 +363,20 @@ otklik/
 │   ├── src/test/                   # модульные и интеграционные тесты
 │   ├── demo.http
 │   └── demo.ps1
-└── client/                         # каркас Android-клиента
+├── USE_CASES.md                    # сценарии проверки клиента
+├── screens/                        # Android и Desktop
+└── client/
+    ├── app/                        # Android Activity и ViewModel
+    └── shared/src/
+        ├── commonMain/             # Compose, состояние, формы и REST API
+        ├── desktopMain/            # окно Desktop
+        ├── commonTest/             # тесты общих правил
+        └── desktopTest/            # тесты обработки ошибок сети
 ```
 
 ## Соглашения
 
+- Каждый класс, интерфейс, enum и именованный объект Kotlin хранится в отдельном одноимённом файле. Это правило действует и для тестов. Связанные функции верхнего уровня можно группировать, например в `SurveyDtos.kt` собраны преобразования моделей опроса.
 - Пакеты: `ru.otklik.server.<модуль>.<api|service|infra>`, общее лежит в `ru.otklik.server.common`.
 - Хранилища: интерфейс `<Сущность>Repository` в `service`, реализация `Exposed<Сущность>Repository` в `infra`.
 - Таблицы БД называются в `snake_case` во множественном числе. Ограничения: `uq_`, `fk_`, `chk_`, индексы: `idx_`.

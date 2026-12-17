@@ -5,7 +5,6 @@ import io.ktor.server.testing.testApplication
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.BeforeEach
 import ru.otklik.server.Services
-import ru.otklik.server.common.Actor
 import ru.otklik.server.common.AppConfig
 import ru.otklik.server.common.BootstrapSettings
 import ru.otklik.server.common.CompanySettings
@@ -61,13 +60,4 @@ abstract class IntegrationTest {
 
         fun email(login: String) = "$login@$DOMAIN"
     }
-}
-
-class AppContext(val api: Api, val services: Services) {
-    fun actor(login: String): Actor {
-        val user = services.directory.findByEmails(listOf(IntegrationTest.email(login))).single()
-        return Actor(user.id, user.role)
-    }
-
-    fun userId(login: String): Long = actor(login).userId
 }

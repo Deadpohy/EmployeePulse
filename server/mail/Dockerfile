@@ -1,4 +1,5 @@
-FROM eclipse-temurin:21-jdk AS build
+ARG JRE_IMAGE=eclipse-temurin:21-jre-jammy
+FROM eclipse-temurin:21-jdk-jammy AS build
 WORKDIR /src
 COPY --chmod=755 gradlew .
 COPY gradle gradle
@@ -11,9 +12,9 @@ COPY shared/src shared/src
 COPY mail/src mail/src
 RUN --mount=type=cache,target=/root/.gradle,sharing=locked ./gradlew --no-daemon :mail:installDist
 
-FROM eclipse-temurin:21-jre-alpine
+FROM ${JRE_IMAGE}
 WORKDIR /app
-RUN addgroup -S otklik && adduser -S -G otklik otklik
+RUN useradd --system --user-group --no-create-home --shell /usr/sbin/nologin otklik
 COPY --from=build /src/mail/build/install/mail/ ./
 USER otklik
 EXPOSE 8080

@@ -25,4 +25,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "otklik-client"
-include(":app")
+include(":app", ":shared")

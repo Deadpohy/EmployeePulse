@@ -4,10 +4,6 @@ import ru.otklik.server.common.FieldError
 import ru.otklik.server.common.invalidField
 import ru.otklik.server.common.validationFailed
 
-data class AddressedRecipients(val to: List<String>, val cc: List<String>, val bcc: List<String>)
-
-data class KnownMailbox(val userId: Long, val email: String, val active: Boolean)
-
 object RecipientResolver {
     fun resolve(
         addresses: AddressedRecipients,

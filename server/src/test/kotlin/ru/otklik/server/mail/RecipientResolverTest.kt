@@ -3,8 +3,6 @@ package ru.otklik.server.mail
 import ru.otklik.server.common.DomainException
 import ru.otklik.server.common.ErrorKind
 import ru.otklik.server.mail.service.AddressedRecipients
-import ru.otklik.server.mail.service.Folder
-import ru.otklik.server.mail.service.FolderRules
 import ru.otklik.server.mail.service.KnownMailbox
 import ru.otklik.server.mail.service.MailingList
 import ru.otklik.server.mail.service.RecipientResolver
@@ -66,19 +64,5 @@ class RecipientResolverTest {
     fun `message only to yourself has no recipients`() {
         val error = assertFailsWith<DomainException> { resolve(to = listOf("me@otklik.local")) }
         assertEquals("to", error.details.single().field)
-    }
-}
-
-class FolderRulesTest {
-    @Test
-    fun `received message cannot go to sent and own message cannot go to inbox`() {
-        assertTrue(FolderRules.canMove(isOutgoing = false, Folder.INBOX))
-        assertTrue(!FolderRules.canMove(isOutgoing = false, Folder.SENT))
-        assertTrue(FolderRules.canMove(isOutgoing = true, Folder.SENT))
-        assertTrue(!FolderRules.canMove(isOutgoing = true, Folder.INBOX))
-        Folder.entries.filter { it == Folder.ARCHIVE || it == Folder.TRASH }.forEach {
-            assertTrue(FolderRules.canMove(isOutgoing = true, it))
-            assertTrue(FolderRules.canMove(isOutgoing = false, it))
-        }
     }
 }

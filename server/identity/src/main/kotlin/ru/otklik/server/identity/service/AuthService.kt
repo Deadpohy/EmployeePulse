@@ -8,8 +8,6 @@ import ru.otklik.server.common.forbidden
 import ru.otklik.server.common.unauthorized
 import ru.otklik.server.common.validate
 
-data class LoginResult(val token: IssuedToken, val user: User)
-
 class AuthService(
     private val tx: TransactionRunner,
     private val users: UserRepository,

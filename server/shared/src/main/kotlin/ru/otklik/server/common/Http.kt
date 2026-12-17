@@ -23,12 +23,9 @@ import io.ktor.server.routing.get
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.slf4j.event.Level
 import java.sql.SQLException
-
-data class AuthPrincipal(val actor: Actor)
 
 suspend fun <T> io(block: () -> T): T = withContext(Dispatchers.IO) { block() }
 
@@ -54,23 +51,11 @@ fun ApplicationCall.pageRequest(): PageRequest {
     return PageRequest(limit, offset)
 }
 
-@Serializable
-data class HealthResponse(val status: String)
-
 fun Route.healthRoutes() {
     get("/health") {
         call.respond(HealthResponse(status = "UP"))
     }
 }
-
-@Serializable
-data class ErrorResponse(val code: String, val message: String, val details: List<ErrorDetail> = emptyList())
-
-@Serializable
-data class ErrorDetail(val field: String, val message: String)
-
-@Serializable
-data class PageDto<T>(val items: List<T>, val total: Long, val limit: Int, val offset: Long)
 
 fun <T, R> Page<T>.toDto(transform: (T) -> R): PageDto<R> = PageDto(items.map(transform), total, limit, offset)
 

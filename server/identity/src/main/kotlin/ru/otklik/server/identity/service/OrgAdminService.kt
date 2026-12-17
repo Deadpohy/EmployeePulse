@@ -14,23 +14,6 @@ import ru.otklik.server.common.notFound
 import ru.otklik.server.common.validate
 import java.time.Clock
 
-data class CreateUserCommand(
-    val email: String,
-    val fullName: String,
-    val position: String?,
-    val departmentId: Long?,
-    val role: Role,
-    val password: String,
-)
-
-data class UpdateUserCommand(
-    val fullName: String? = null,
-    val position: String? = null,
-    val departmentId: Long? = null,
-    val role: Role? = null,
-    val status: UserStatus? = null,
-)
-
 class OrgAdminService(
     private val tx: TransactionRunner,
     private val users: UserRepository,

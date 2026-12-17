@@ -1,3 +1,8 @@
+x-slim-jammy: &slim-jammy
+  context: ./server
+  args:
+    JRE_IMAGE: eclipse-temurin:21-jre-jammy
+
 x-service: &service
   restart: unless-stopped
   stop_grace_period: 60s
@@ -60,7 +65,7 @@ services:
 
   identity:
     <<: *service
-    build: { context: ./server, dockerfile: identity/Dockerfile }
+    build: { <<: *slim-jammy, dockerfile: identity/Dockerfile }
     environment:
       <<: *database
       JWT_SECRET: ${JWT_SECRET:?Задайте JWT_SECRET в .env}
@@ -74,14 +79,14 @@ services:
 
   mail:
     <<: *service
-    build: { context: ./server, dockerfile: mail/Dockerfile }
+    build: { <<: *slim-jammy, dockerfile: mail/Dockerfile }
     environment:
       <<: *worker
       MAIL_DOMAIN: ${MAIL_DOMAIN:-otklik.local}
 
   surveys:
     <<: *service
-    build: { context: ./server, dockerfile: surveys/Dockerfile }
+    build: { <<: *slim-jammy, dockerfile: surveys/Dockerfile }
     environment: *worker
 
   gateway:

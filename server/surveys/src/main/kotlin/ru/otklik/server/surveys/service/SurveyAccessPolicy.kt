@@ -4,8 +4,6 @@ import ru.otklik.server.common.Actor
 import ru.otklik.server.common.Role
 import ru.otklik.server.identity.service.DepartmentTree
 
-data class ResultsScope(val departmentIds: Set<Long>?, val includeParticipation: Boolean)
-
 class SurveyAccessPolicy {
     fun canCreateFor(actor: Actor, audience: Set<Long>, tree: DepartmentTree): Boolean = when (actor.role) {
         Role.HR -> true
