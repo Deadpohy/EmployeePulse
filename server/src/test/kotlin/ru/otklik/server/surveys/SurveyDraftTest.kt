@@ -18,7 +18,12 @@ class SurveyDraftTest {
         audienceDepartmentIds = emptySet(),
         questions = listOf(
             QuestionDraft(QuestionType.SCALE, "Как нагрузка?", required = true, options = emptyList()),
-            QuestionDraft(QuestionType.SINGLE_CHOICE, "Нужны дежурства?", required = false, options = listOf(" Да ", "Нет")),
+            QuestionDraft(
+                QuestionType.SINGLE_CHOICE,
+                "Нужны дежурства?",
+                required = false,
+                options = listOf(" Да ", "Нет"),
+            ),
         ),
     )
 
@@ -56,7 +61,9 @@ class SurveyDraftTest {
     @Test
     fun `duplicate options are rejected`() {
         val draft = valid.copy(
-            questions = listOf(QuestionDraft(QuestionType.MULTIPLE_CHOICE, "Что улучшить?", true, listOf("Офис", "офис ", "Офис"))),
+            questions = listOf(
+                QuestionDraft(QuestionType.MULTIPLE_CHOICE, "Что улучшить?", true, listOf("Офис", "офис ", "Офис")),
+            ),
         )
         val error = assertFailsWith<DomainException> { draft.validated() }
         assertEquals("questions[0].options", error.details.single().field)

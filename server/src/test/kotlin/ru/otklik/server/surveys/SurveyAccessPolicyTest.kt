@@ -54,7 +54,10 @@ class SurveyAccessPolicyTest {
     @Test
     fun `author and hr see everything with participation`() {
         val companySurvey = survey(author = hr.userId, audience = emptySet())
-        assertEquals(ResultsScope(null, includeParticipation = true), policy.resultsScope(hr, companySurvey, tree, null, false, false))
+        assertEquals(
+            ResultsScope(null, includeParticipation = true),
+            policy.resultsScope(hr, companySurvey, tree, null, false, false),
+        )
         assertEquals(setOf(2L, 3L), policy.resultsScope(hr, companySurvey, tree, 2, false, false)?.departmentIds)
     }
 
@@ -73,12 +76,16 @@ class SurveyAccessPolicyTest {
     @Test
     fun `participant sees overall results only after report`() {
         val companySurvey = survey(author = hr.userId, audience = emptySet())
-        assertNull(policy.resultsScope(employee, companySurvey, tree, null, isParticipant = true, reportPublished = false))
+        assertNull(
+            policy.resultsScope(employee, companySurvey, tree, null, isParticipant = true, reportPublished = false),
+        )
         assertEquals(
             ResultsScope(null, includeParticipation = false),
             policy.resultsScope(employee, companySurvey, tree, null, isParticipant = true, reportPublished = true),
         )
         assertNull(policy.resultsScope(employee, companySurvey, tree, 2, isParticipant = true, reportPublished = true))
-        assertNull(policy.resultsScope(employee, companySurvey, tree, null, isParticipant = false, reportPublished = true))
+        assertNull(
+            policy.resultsScope(employee, companySurvey, tree, null, isParticipant = false, reportPublished = true),
+        )
     }
 }

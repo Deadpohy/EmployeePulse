@@ -23,14 +23,18 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class MailIntegrationTest : IntegrationTest() {
-    private fun message(to: List<String>, subject: String, cc: List<String> = emptyList(), bcc: List<String> = emptyList()) =
-        buildJsonObject {
-            putJsonArray("to") { to.forEach { add(it) } }
-            putJsonArray("cc") { cc.forEach { add(it) } }
-            putJsonArray("bcc") { bcc.forEach { add(it) } }
-            put("subject", subject)
-            put("body", "Текст письма «$subject»")
-        }
+    private fun message(
+        to: List<String>,
+        subject: String,
+        cc: List<String> = emptyList(),
+        bcc: List<String> = emptyList(),
+    ) = buildJsonObject {
+        putJsonArray("to") { to.forEach { add(it) } }
+        putJsonArray("cc") { cc.forEach { add(it) } }
+        putJsonArray("bcc") { bcc.forEach { add(it) } }
+        put("subject", subject)
+        put("body", "Текст письма «$subject»")
+    }
 
     private suspend fun AppContext.send(fromToken: String, to: String, subject: String): Long {
         val response = api.post("/api/v1/mail/messages", fromToken, message(listOf(to), subject))
@@ -121,7 +125,13 @@ class MailIntegrationTest : IntegrationTest() {
         val path = "/api/v1/mail/messages/$messageId"
 
         api.delete(path, dev2).assertError(HttpStatusCode.Conflict, "NOT_IN_TRASH")
-        api.patch(path, dev2, buildJsonObject { put("folder", "SENT") }).assertError(HttpStatusCode.Conflict, "FOLDER_NOT_ALLOWED")
+        api.patch(
+            path,
+            dev2,
+            buildJsonObject {
+                put("folder", "SENT")
+            },
+        ).assertError(HttpStatusCode.Conflict, "FOLDER_NOT_ALLOWED")
 
         val trashed = api.patch(path, dev2, buildJsonObject { put("folder", "TRASH") })
         trashed.assertStatus(HttpStatusCode.OK)

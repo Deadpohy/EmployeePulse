@@ -228,4 +228,4 @@ erDiagram
     FEEDBACK_TICKET ||--o{ TICKET_COMMENT : "переписка"
 ```
 
-Схема реализованных модулей лежит в миграциях [`server/src/main/resources/db/migration`](../server/src/main/resources/db/migration), по одной на модуль: `V1__identity.sql`, `V2__mail.sql`, `V3__surveys.sql`.
+Схему PostgreSQL задают [миграции Flyway](../server/shared/src/main/resources/db/migration). Версии V1–V3 создают таблицы идентификации, почты и опросов. V4 добавляет очередь исходящих уведомлений и журнал обработанных событий для доставки через Kafka.

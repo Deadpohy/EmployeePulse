@@ -43,14 +43,20 @@ class Api(private val client: HttpClient) {
 
     suspend fun get(path: String, token: String?): HttpResponse = client.get(path) { auth(token) }
 
-    suspend fun post(path: String, token: String?, body: JsonElement? = null): HttpResponse =
-        client.post(path) { auth(token); json(body) }
+    suspend fun post(path: String, token: String?, body: JsonElement? = null): HttpResponse = client.post(path) {
+        auth(token)
+        json(body)
+    }
 
-    suspend fun put(path: String, token: String?, body: JsonElement? = null): HttpResponse =
-        client.put(path) { auth(token); json(body) }
+    suspend fun put(path: String, token: String?, body: JsonElement? = null): HttpResponse = client.put(path) {
+        auth(token)
+        json(body)
+    }
 
-    suspend fun patch(path: String, token: String?, body: JsonElement? = null): HttpResponse =
-        client.patch(path) { auth(token); json(body) }
+    suspend fun patch(path: String, token: String?, body: JsonElement? = null): HttpResponse = client.patch(path) {
+        auth(token)
+        json(body)
+    }
 
     suspend fun delete(path: String, token: String?): HttpResponse = client.delete(path) { auth(token) }
 

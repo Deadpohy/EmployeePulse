@@ -61,7 +61,11 @@ class SurveyRulesIntegrationTest : IntegrationTest() {
     fun `concurrent draft edits do not overwrite each other`() = withApp {
         val lead = api.login("dev.lead")
         val development = departmentId(lead, "Разработка")
-        val surveyId = api.post("/api/v1/surveys", lead, surveyBody("Черновик", true, listOf(development))).json().long("id")
+        val surveyId = api.post(
+            "/api/v1/surveys",
+            lead,
+            surveyBody("Черновик", true, listOf(development)),
+        ).json().long("id")
         val path = "/api/v1/surveys/$surveyId"
 
         val first = api.put(path, lead, surveyBody("Правка первого", true, listOf(development), version = 0))
@@ -85,7 +89,11 @@ class SurveyRulesIntegrationTest : IntegrationTest() {
     fun `named survey answer can be changed while survey is active`() = withApp {
         val hr = api.login("hr")
         val sales = departmentId(hr, "Продажи")
-        val surveyId = api.post("/api/v1/surveys", hr, surveyBody("Именной опрос", anonymous = false, audience = listOf(sales)))
+        val surveyId = api.post(
+            "/api/v1/surveys",
+            hr,
+            surveyBody("Именной опрос", anonymous = false, audience = listOf(sales)),
+        )
             .json().long("id")
         api.post("/api/v1/surveys/$surveyId/publish", hr).assertStatus(HttpStatusCode.OK)
 
@@ -96,11 +104,17 @@ class SurveyRulesIntegrationTest : IntegrationTest() {
 
         api.put("/api/v1/surveys/$surveyId/my-response", employee, answersBody(questionIds, 2, 5))
             .assertStatus(HttpStatusCode.Created)
-        val second = api.put("/api/v1/surveys/$surveyId/my-response", employee, answersBody(questionIds, 4, 8, comment = "Передумал"))
+        val second = api.put(
+            "/api/v1/surveys/$surveyId/my-response",
+            employee,
+            answersBody(questionIds, 4, 8, comment = "Передумал"),
+        )
         second.assertStatus(HttpStatusCode.OK)
         assertEquals("UPDATED", second.json().string("status"))
 
-        val myAnswers = api.get("/api/v1/surveys/$surveyId/form", employee).json().list("myAnswers").map { it.jsonObject }
+        val myAnswers = api.get("/api/v1/surveys/$surveyId/form", employee).json().list("myAnswers").map {
+            it.jsonObject
+        }
         assertEquals(4L, myAnswers.single { it.long("questionId") == questionIds[0] }.long("score"))
         assertEquals(3, myAnswers.size)
 
@@ -118,10 +132,16 @@ class SurveyRulesIntegrationTest : IntegrationTest() {
     fun `reminder goes once and only to those who have not answered`() = withApp {
         val hr = api.login("hr")
         val sales = departmentId(hr, "Продажи")
-        val surveyId = api.post("/api/v1/surveys", hr, surveyBody("Короткий опрос", true, listOf(sales), durationDays = 1))
+        val surveyId = api.post(
+            "/api/v1/surveys",
+            hr,
+            surveyBody("Короткий опрос", true, listOf(sales), durationDays = 1),
+        )
             .json().long("id")
         api.post("/api/v1/surveys/$surveyId/publish", hr).assertStatus(HttpStatusCode.OK)
-        val questionIds = api.get("/api/v1/surveys/$surveyId", hr).json().list("questions").map { it.jsonObject.long("id") }
+        val questionIds = api.get("/api/v1/surveys/$surveyId", hr).json().list("questions").map {
+            it.jsonObject.long("id")
+        }
         api.put("/api/v1/surveys/$surveyId/my-response", api.login("sales1"), answersBody(questionIds, 4, 9))
             .assertStatus(HttpStatusCode.Created)
 
@@ -148,7 +168,11 @@ class SurveyRulesIntegrationTest : IntegrationTest() {
         ).json().long("id")
 
         val hr = api.login("hr")
-        val surveyId = api.post("/api/v1/surveys", hr, surveyBody("Пустой отдел", true, listOf(emptyDepartment))).json().long("id")
+        val surveyId = api.post(
+            "/api/v1/surveys",
+            hr,
+            surveyBody("Пустой отдел", true, listOf(emptyDepartment)),
+        ).json().long("id")
         api.post("/api/v1/surveys/$surveyId/publish", hr).assertError(HttpStatusCode.Conflict, "EMPTY_AUDIENCE")
         assertEquals("DRAFT", api.get("/api/v1/surveys/$surveyId", hr).json().string("status"))
     }

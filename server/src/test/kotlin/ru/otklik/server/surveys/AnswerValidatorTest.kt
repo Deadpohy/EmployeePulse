@@ -3,9 +3,12 @@ package ru.otklik.server.surveys
 import ru.otklik.server.common.DomainException
 import ru.otklik.server.surveys.service.AnswerValidator
 import ru.otklik.server.surveys.service.AnswerValue
+import ru.otklik.server.surveys.service.ChoiceAnswer
 import ru.otklik.server.surveys.service.Question
 import ru.otklik.server.surveys.service.QuestionType
+import ru.otklik.server.surveys.service.ScoreAnswer
 import ru.otklik.server.surveys.service.SubmittedAnswer
+import ru.otklik.server.surveys.service.TextAnswer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -26,20 +29,20 @@ class AnswerValidatorTest {
         val result = AnswerValidator.validate(
             questions,
             listOf(
-                answer(1, AnswerValue.Score(5)),
-                answer(2, AnswerValue.Score(0)),
-                answer(4, AnswerValue.Choice(listOf(2, 0))),
-                answer(5, AnswerValue.Text("  Всё хорошо  ")),
+                answer(1, ScoreAnswer(5)),
+                answer(2, ScoreAnswer(0)),
+                answer(4, ChoiceAnswer(listOf(2, 0))),
+                answer(5, TextAnswer("  Всё хорошо  ")),
             ),
         )
-        assertEquals(AnswerValue.Choice(listOf(0, 2)), result.single { it.questionId == 4L }.value)
-        assertEquals(AnswerValue.Text("Всё хорошо"), result.single { it.questionId == 5L }.value)
+        assertEquals(ChoiceAnswer(listOf(0, 2)), result.single { it.questionId == 4L }.value)
+        assertEquals(TextAnswer("Всё хорошо"), result.single { it.questionId == 5L }.value)
     }
 
     @Test
     fun `missing required answer is reported`() {
         val error = assertFailsWith<DomainException> {
-            AnswerValidator.validate(questions, listOf(answer(1, AnswerValue.Score(3))))
+            AnswerValidator.validate(questions, listOf(answer(1, ScoreAnswer(3))))
         }
         assertEquals(listOf("answers"), error.details.map { it.field })
     }
@@ -50,11 +53,11 @@ class AnswerValidatorTest {
             AnswerValidator.validate(
                 questions,
                 listOf(
-                    answer(1, AnswerValue.Score(0)),
-                    answer(2, AnswerValue.Score(11)),
-                    answer(3, AnswerValue.Choice(listOf(0, 1))),
-                    answer(4, AnswerValue.Choice(listOf(5))),
-                    answer(5, AnswerValue.Text("   ")),
+                    answer(1, ScoreAnswer(0)),
+                    answer(2, ScoreAnswer(11)),
+                    answer(3, ChoiceAnswer(listOf(0, 1))),
+                    answer(4, ChoiceAnswer(listOf(5))),
+                    answer(5, TextAnswer("   ")),
                 ),
             )
         }
@@ -67,10 +70,10 @@ class AnswerValidatorTest {
             AnswerValidator.validate(
                 questions,
                 listOf(
-                    answer(1, AnswerValue.Text("пять")),
-                    answer(2, AnswerValue.Score(9)),
-                    answer(2, AnswerValue.Score(10)),
-                    answer(99, AnswerValue.Score(1)),
+                    answer(1, TextAnswer("пять")),
+                    answer(2, ScoreAnswer(9)),
+                    answer(2, ScoreAnswer(10)),
+                    answer(99, ScoreAnswer(1)),
                 ),
             )
         }

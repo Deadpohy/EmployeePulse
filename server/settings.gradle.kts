@@ -17,3 +17,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "otklik-server"
+
+include("shared", "identity", "mail", "surveys")

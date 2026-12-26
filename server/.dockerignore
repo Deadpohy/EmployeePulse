@@ -1,5 +1,6 @@
-.gradle
-.kotlin
-build
+**/build
+**/.gradle
+**/.kotlin
 .idea
+src/test
 *.iml

@@ -11,7 +11,7 @@ import ru.otklik.server.support.json
 import ru.otklik.server.support.list
 import ru.otklik.server.support.long
 import ru.otklik.server.support.surveyBody
-import ru.otklik.server.surveys.service.AnswerValue
+import ru.otklik.server.surveys.service.ScoreAnswer
 import ru.otklik.server.surveys.service.SubmitOutcome
 import ru.otklik.server.surveys.service.SubmittedAnswer
 import java.util.concurrent.Callable
@@ -26,15 +26,21 @@ class SurveyConcurrencyIntegrationTest : IntegrationTest() {
     fun `simultaneous submissions of one employee are saved exactly once`() = withApp {
         val hr = api.login("hr")
         val sales = departmentId(hr, "Продажи")
-        val surveyId = api.post("/api/v1/surveys", hr, surveyBody("Гонка ответов", true, listOf(sales))).json().long("id")
+        val surveyId = api.post(
+            "/api/v1/surveys",
+            hr,
+            surveyBody("Гонка ответов", true, listOf(sales)),
+        ).json().long("id")
         api.post("/api/v1/surveys/$surveyId/publish", hr).assertStatus(HttpStatusCode.OK)
-        val questionIds = api.get("/api/v1/surveys/$surveyId", hr).json().list("questions").map { it.jsonObject.long("id") }
+        val questionIds = api.get("/api/v1/surveys/$surveyId", hr).json().list("questions").map {
+            it.jsonObject.long("id")
+        }
 
         val participation = services.surveyParticipation
         val employee = actor("sales1")
         val answers = listOf(
-            SubmittedAnswer(questionIds[0], AnswerValue.Score(4)),
-            SubmittedAnswer(questionIds[1], AnswerValue.Score(9)),
+            SubmittedAnswer(questionIds[0], ScoreAnswer(4)),
+            SubmittedAnswer(questionIds[1], ScoreAnswer(9)),
         )
 
         val outcomes = runConcurrently(threads = 8) { participation.submit(employee, surveyId, answers) }
@@ -48,7 +54,11 @@ class SurveyConcurrencyIntegrationTest : IntegrationTest() {
     fun `simultaneous publications invite every participant once`() = withApp {
         val hr = api.login("hr")
         val sales = departmentId(hr, "Продажи")
-        val surveyId = api.post("/api/v1/surveys", hr, surveyBody("Гонка публикаций", true, listOf(sales))).json().long("id")
+        val surveyId = api.post(
+            "/api/v1/surveys",
+            hr,
+            surveyBody("Гонка публикаций", true, listOf(sales)),
+        ).json().long("id")
 
         val authoring = services.surveyAuthoring
         val hrActor = actor("hr")
@@ -56,7 +66,10 @@ class SurveyConcurrencyIntegrationTest : IntegrationTest() {
 
         assertEquals(1, outcomes.count { it.isSuccess })
         assertEquals(4, outcomes.count { (it.exceptionOrNull() as? DomainException)?.code == "SURVEY_NOT_DRAFT" })
-        assertEquals(3L, TestDatabase.queryLong("SELECT count(*) FROM survey_participants WHERE survey_id = ?", surveyId))
+        assertEquals(
+            3L,
+            TestDatabase.queryLong("SELECT count(*) FROM survey_participants WHERE survey_id = ?", surveyId),
+        )
         assertEquals(1L, TestDatabase.queryLong("SELECT count(*) FROM messages WHERE kind = 'SYSTEM'"))
     }
 
